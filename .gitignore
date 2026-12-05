@@ -1,0 +1,33 @@
+# Maxfiy sozlamalar (bot token va h.k. hech qachon repoga tushmasin)
+.env
+.env.*
+*.secret
+secrets/
+.dev.vars
+wrangler.toml
+
+# Vercel / Cloudflare
+.vercel/
+.wrangler/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Tizim fayllari
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Muharrir
+.vscode/
+.idea/
+*.swp
+
+# Ishchi fayllar (saytga kerak emas)
+*-oldin-keyin.jpg
+originals/
+uploads/
+*.zip
+BOT-SOZLASH.md
+worker.js
