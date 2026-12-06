@@ -4,8 +4,10 @@
 //   CHAT_ID   — arizalar boradigan chat yoki guruh ID (bir nechta bo'lsa vergul bilan)
 module.exports = async (req, res) => {
   const json = (o, status = 200) => { res.statusCode = status; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); };
+  // Tekshiruv: brauzerda /api/ariza ni oching -> sozlamalar holati ko'rinadi (kalitning o'zi ko'rinmaydi)
+  if (req.method === 'GET') return json({ ok: true, info: 'ariza funksiyasi ishlayapti', BOT_TOKEN: process.env.BOT_TOKEN ? 'bor' : "YO'Q", CHAT_ID: process.env.CHAT_ID ? 'bor' : "YO'Q" });
   if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
-  if (!process.env.BOT_TOKEN || !process.env.CHAT_ID) return json({ ok: false, error: 'config' }, 500);
+  if (!process.env.BOT_TOKEN || !process.env.CHAT_ID) { console.error('ariza: BOT_TOKEN yoki CHAT_ID Vercel sozlamalarida yo\'q (yoki qo\'shilgandan keyin Redeploy qilinmagan)'); return json({ ok: false, error: 'config' }, 500); }
 
   let d = req.body;
   if (typeof d === 'string') { try { d = JSON.parse(d); } catch { d = null; } }
@@ -39,7 +41,8 @@ module.exports = async (req, res) => {
         body: JSON.stringify({ chat_id, text, parse_mode: 'HTML', disable_web_page_preview: true }),
       });
       if (r.ok) sent++;
-    } catch {}
+      else { const t = await r.text().catch(() => ''); console.error(`ariza: Telegram rad etdi (chat ${chat_id}): ${r.status} ${t.slice(0, 200)}`); }
+    } catch (e) { console.error('ariza: Telegramga ulanib bo\'lmadi:', e && e.message); }
   }
   return sent ? json({ ok: true }) : json({ ok: false, error: 'telegram' }, 502);
 };
